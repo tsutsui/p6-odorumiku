@@ -1,4 +1,6 @@
+ZX0/
 download/
+img2p6screen3/
 p6psgmmlc/
 p6towav/
 tape/
@@ -8,6 +10,9 @@ txt2bas07/
 *.bin
 *.orig
 psgdata.asm
+psgdata.bin
+psgdata.bin.zx0
 psgdrv/psgdrv_asmsrc.TXT
 psgdrv.asm
 odorumiku.bas
+odorumiku??_160x90.asm

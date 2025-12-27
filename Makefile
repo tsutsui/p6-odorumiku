@@ -34,11 +34,11 @@ BAS_BASE=	${TARGET}-base.bas
 # ----------------------------------------------------------------------
 
 # BASIC プログラム DATA文で埋め込むローダ部分の開始アドレス (16進)
-LOADER_ADDR=	CA00
+LOADER_ADDR=	8A00
 
 # BASIC プログラムから EXEC文で呼び出す機械語ルーチン部分の開始アドレス (16進)
 # 現状は手動で同期必要
-PROG_ADDR=	CB00
+PROG_ADDR=	8B00
 
 # 機械語部分 P6テープデータ先頭のヘッダデータバイト数
 # 現状は手動で同期必要
@@ -85,6 +85,9 @@ GIT?=		git
 
 CHECK_TOOLS_p6psgmmlc=	${GIT} ${CC}
 CHECK_TOOLS_p6towav=	${GIT} ${CC}
+
+# zx0 の git clone およびビルド用
+CHECK_TOOLS_zx0=	${GIT} ${CC}
 
 # ----------------------------------------------------------------------
 # 機械語バイナリ→テキスト変換スクリプトとそれらのディレクトリ
@@ -142,6 +145,14 @@ P6TOWAVGITHUB=	https://github.com/tsutsui/p6towav
 P6TOWAVDIR=	${TOP}/p6towav
 P6TOWAV=	${P6TOWAVDIR}/p6towav
 
+## ---------------------------------------------------------------------
+## zx0: ファイルを zx0 で圧縮
+## ---------------------------------------------------------------------
+ZX0GITHUB=	https://github.com/einar-saukas/ZX0
+ZX0DIR=		${TOP}/ZX0
+ZX0=		${ZX0DIR}/src/zx0
+ZX0_OPT=	-f
+
 # ----------------------------------------------------------------------
 # PC-6001 PSG音源ドライバソース配置場所
 # http://park10.wakwak.com/~yosh/p6/manual.html をどうにか持ってくる前提
@@ -188,6 +199,8 @@ ASMSRC=		${TARGET}.asm
 ASMINCSRC=	psgdrv.asm
 ASMINCSRC+=	psgdata.asm
 
+ASMINCSRC+=	dzx0_fast.asm
+
 # ----------------------------------------------------------------------
 # ターゲット定義
 # ----------------------------------------------------------------------
@@ -229,6 +242,7 @@ CHECK_TOOLS_all+=	${CHECK_TOOLS_asl}
 CHECK_TOOLS_all+=	${CHECK_TOOLS_txt2bas}
 CHECK_TOOLS_all+=	${CHECK_TOOLS_p6psgmmlc}
 CHECK_TOOLS_all+=	${CHECK_TOOLS_p6towav}
+CHECK_TOOLS_all+=	${CHECK_TOOLS_zx0}
 
 .PHONY: checktools
 
@@ -311,6 +325,22 @@ DISTCLEANDIR+=	${DOWNLOADDIR}
 DISTCLEANDIR+=	${TXT2BASDIR}
 
 # ----------------------------------------------------------------------
+# zx0 を git clone で取得してビルド
+# ----------------------------------------------------------------------
+${ZX0}:
+	@${ECHO} "==> $@ を取得してビルド"
+	# 必要ツール存在チェック
+	@TOOLS='${CHECK_TOOLS_zx0}' TARGET=zx0;				\
+	    ${CHECK_TOOLS_SH}
+	# 乱暴に git clone
+	${RM} -rf ${ZX0DIR}
+	# ビルド
+	${GIT} clone ${ZX0GITHUB}
+	(cd ${ZX0DIR}/src && ${CC} -O -o zx0 zx0.c optimize.c compress.c memory.c)
+
+DISTCLEANDIR+=	${ZX0DIR}
+
+# ----------------------------------------------------------------------
 # PSG driver: オリジナルのPSGドライバソースにパッチを当てる
 # ----------------------------------------------------------------------
 ${PSGDRVSRC}:
@@ -326,15 +356,94 @@ psgdrv.asm: ${PSGDRVSRC} ${PSGDRVPATCH}
 CLEANFILES+=	psgdrv.asm ${PSGDRVSRCFILE} ${PSGDRVSRCFILE}.orig
 
 # ----------------------------------------------------------------------
-# PSG data: MMLコンパイルして db文 asmファイル生成
+# 160x90の画像データを VRAM形式に変換後 ZX0 圧縮して asm文を作成
+# ----------------------------------------------------------------------
+## ---------------------------------------------------------------------
+## img2p6screen3: 画像ファイルから P6 VRAM データを生成
+## ---------------------------------------------------------------------
+IMG2P6SCREEN3GITHUB=	https://github.com/tsutsui/img2p6screen3
+IMG2P6SCREEN3DIR=	${TOP}/img2p6screen3
+IMG2P6SCREEN3=		${IMG2P6SCREEN3DIR}/img2p6screen3
+IMG2P6SCREEN3_OPT=	-m 4 -x 160 -y 90
+
+## img2p6screen3 の git clone およびビルド用
+CHECK_TOOLS_img2p6screen3=	${GIT} ${CC}
+
+## ---------------------------------------------------------------------
+## img2p6screen を git clone で取得してビルド
+## ---------------------------------------------------------------------
+${IMG2P6SCREEN3}:
+	@${ECHO} "==> $@ を取得してビルド"
+	# 必要ツール存在チェック
+	@TOOLS='${CHECK_TOOLS_img2p6screen3}' TARGET=img2p6screen3;	\
+	    ${CHECK_TOOLS_SH}
+	# 乱暴に git clone
+	${RM} -rf ${IMG2P6SCREEN3DIR}
+	# ビルド
+	${GIT} clone ${IMG2P6SCREEN3GITHUB}
+	(cd ${IMG2P6SCREEN3DIR} && ${MAKE})
+
+DISTCLEANDIR+=	${IMG2P6SCREEN3DIR}
+
+## ---------------------------------------------------------------------
+## 画像データアセンブラソースファイル
+## ---------------------------------------------------------------------
+
+ASMIMGSRC+=	odorumiku01_160x90.asm
+ASMIMGSRC+=	odorumiku02_160x90.asm
+ASMIMGSRC+=	odorumiku03_160x90.asm
+ASMIMGSRC+=	odorumiku04_160x90.asm
+ASMIMGSRC+=	odorumiku05_160x90.asm
+ASMIMGSRC+=	odorumiku06_160x90.asm
+ASMIMGSRC+=	odorumiku07_160x90.asm
+ASMIMGSRC+=	odorumiku08_160x90.asm
+ASMIMGSRC+=	odorumiku09_160x90.asm
+ASMIMGSRC+=	odorumiku10_160x90.asm
+ASMIMGSRC+=	odorumiku11_160x90.asm
+ASMIMGSRC+=	odorumiku12_160x90.asm
+ASMIMGSRC+=	odorumiku13_160x90.asm
+ASMIMGSRC+=	odorumiku14_160x90.asm
+ASMIMGSRC+=	odorumiku15_160x90.asm
+ASMIMGSRC+=	odorumiku16_160x90.asm
+
+ASMINCSRC+=	${ASMIMGSRC}
+
+## ---------------------------------------------------------------------
+## 画像データ asm 再生成ルール
+## ---------------------------------------------------------------------
+
+## 画像データファイルディレクトリ
+##  ${ASMIMGSRC} と同じ basename の png があればそのpng画像から生成する
+IMAGEDIR=	${TOP}/image
+
+## VRAMデータ作業ディレクトリ
+##  ZX0 圧縮前のVRAMデータを置く作業ディレクトリ
+VRAMDIR=	${TOP}/vram
+
+.PHONY: imageasm
+${ASMIMGSRC}: imageasm
+
+imageasm: ${IMG2P6SCREEN3}
+	@IMAGEDIR="${IMAGEDIR}" VRAMDIR="${VRAMDIR}"			\
+	    IMG2P6SCREEN3="${IMG2P6SCREEN3}"				\
+	    IMG2P6SCREEN3_OPT="${IMG2P6SCREEN3_OPT}"			\
+	    ZX0="${ZX0}" ZX0_OPT="${ZX0_OPT}" BIN2DB="${BIN2DB}"	\
+	    sh ${TOOLSDIR}/gen-image-asm.sh
+
+DISTCLEANFILES+=	${ASMIMGSRC}
+DISTCLEANDIR+=		${VRAMDIR}
+
+# ----------------------------------------------------------------------
+# PSG data: MMLコンパイルして zx0 圧縮して db文 asmファイル生成
 # ----------------------------------------------------------------------
 
-psgdata.asm: ${MMLSRC} ${P6PSGMMLC}
+psgdata.asm: ${MMLSRC} ${P6PSGMMLC} ${ZX0}
 	@${ECHO} "==> MMLファイル ${MMLSRC} をコンパイルして $@ を生成"
 	${P6PSGMMLC} ${MMLSRC} psgdata.bin
-	${BIN2DB} psgdata.bin > $@
+	${ZX0} ${ZX0_OPT} psgdata.bin
+	${BIN2DB} psgdata.bin.zx0 > $@
 
-CLEANFILES+=	psgdata.asm psgdata.bin
+CLEANFILES+=	psgdata.asm psgdata.bin psgdata.bin.zx0
 
 # ASL generates ${OBJ_LST} and ${OBJ_P}
 ${OBJ_P}: ${ASMSRC} ${ASMINCSRC} psgdata.asm
@@ -413,4 +522,5 @@ clean:
 	${RM} -rf ${CLEANDIR}
 
 distclean: clean
+	${RM} -f ${DISTCLEANFILES}
 	${RM} -rf ${DISTCLEANDIR}
