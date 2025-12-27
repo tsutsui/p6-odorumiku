@@ -21,7 +21,7 @@
 TARGET=		odorumiku
 
 # MML ソースファイル
-MMLFILE?=	sample.mml
+MMLFILE?=	sm40196287_p6drv.mml
 
 MMLDIR?=	./mml
 MMLSRC?=	${MMLDIR}/${MMLFILE}
