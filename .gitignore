@@ -1,4 +1,5 @@
 ZX0/
+distdir/
 download/
 img2p6screen3/
 p6psgmmlc/
@@ -9,6 +10,7 @@ txt2bas07/
 *.p
 *.bin
 *.orig
+*.zip
 psgdata.asm
 psgdata.bin
 psgdata.bin.zx0

@@ -513,6 +513,29 @@ ${DATA_WAV}: ${DATA_P6} ${P6TOWAV}
 	${P6TOWAV} ${DATA_P6} $@
 
 # ----------------------------------------------------------------------
+# 配布用テープデータzip作成
+# ----------------------------------------------------------------------
+DISTDIR=	${TOP}/distdir
+ZIPDIR=		${DISTDIR}/${TARGET}
+TOPDIR!=	pwd
+RELEASEZIP=	${TOPDIR}/${TARGET}.zip
+ZIP?=		zip
+ZIP_OPT?=	-9 -r
+
+releasezip: ${RELEASEZIP}
+
+${RELEASEZIP}: ${ALL_P6} ${WAVFILES} README-tape.md 
+	${RM} -rf ${DISTDIR}
+	${MKDIR} -p ${ZIPDIR}
+	${CP} README-tape.md ${ZIPDIR}
+	${CP} ${ALL_P6} ${ZIPDIR}
+	${CP} ${WAVFILES} ${ZIPDIR}
+	(cd ${DISTDIR} && ${ZIP} ${ZIP_OPT} ${RELEASEZIP} ${TARGET})
+
+DISTCLEAN+=	${RELEASEZIP}
+DISTCLEANDIR+=	${DISTDIR}
+
+# ----------------------------------------------------------------------
 # clean
 # ----------------------------------------------------------------------
 .PHONY: clean distclean
