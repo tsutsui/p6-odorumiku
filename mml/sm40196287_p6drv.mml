@@ -139,7 +139,13 @@ E        <c8c8>c8<c16.c+32d8>d16<d8d16c8
 // M 32
 E        <b8b8>d8d+8e8e16.e32d8<g8>
 // M 0
-F        t10,3s-10,1,-1,0,0l16l+8j
+F        t10,3s-10,1,-1,0,0l16l+8o1j
 // M 1-32
-F        v15 w31
-F        [I0o1b16 I1r16 I2r16 I3r16 I4p3o2d16& I5d16p1 I6r16 I7r16 I8o1b16 I9r16 I10r16 I11r16 I12p3o2d16& I13d16p1 I14r16 I15r16]32
+F        [I0 v15p1     b16    I1  r16
+F         I2 v12w1p2   b16    I3  r16
+F         I4 v15p3w31 >d16&   I5  d16<
+F         I6 v12p2w1   b16    I7  r16
+F         I8 v15p1o1   b16    I9  r16
+F         I10v12p2w1   b16    I11 r16
+F         I12v15p3w31 >d16&   I13 d16<
+F         I14v12p2w1   b16    I15 r16]32
